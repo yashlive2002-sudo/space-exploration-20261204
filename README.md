@@ -8,9 +8,11 @@
 
 **The one idea:** every discovery casts a *bearing*. Scanning a signal world draws a line from it toward a hidden relic; one line says "somewhere along here" and lights up the relic's second signal world; scan that one and the two bearings **cross**, fixing the relic on the chart. Each relic recovered grants a perk and casts a bearing to the last relic, the Lodestar Heart, which answers only when all four bearings cross.
 
-**What the galaxy holds:** 14 star systems in 3 depth rings (Shallows ×1, Midreach ×1.8, Deepfall ×3.2 data), 52–54 worlds of 10 world types (each painted per pixel from 3D noise), 5 star types, 5 hidden relics with perks, 22 anomalies of 8 event types, 6 ion storms, 4 hazards (gravity wells, stellar radiation, asteroid belts, ion storms) and 18 upgrades (6 ship systems × 3 tiers).
+**What the galaxy holds:** 14 star systems in 3 depth rings (Shallows ×1, Midreach ×1.8, Deepfall ×3.2 data), 51–57 worlds of 10 world types (each painted per pixel from 3D noise), 8 kinds of surface find (ruins, fuel ice, star maps, buried beacons that cast bearings…), 5 star types, 5 hidden relics with perks, 22 anomalies of 8 event types, 6 ion storms, 4 hazards (gravity wells, stellar radiation, asteroid belts, ion storms) and 18 upgrades (6 ship systems × 3 tiers).
 
-**Every route is a decision:** fuel buys speed and life support runs out while you coast. The HUD prices the trip home in fuel and days, and the star chart prices any course you click. Gas giants can be skimmed for fuel. Data you carry is lost if you are towed home dry, so bank it at Lodestar Station and spend it on upgrades.
+**Every route is a decision:** fuel buys speed and life support runs out while you coast. The HUD prices the trip home in fuel and days; the star chart prices any course you click and draws the ellipse of everywhere you can still reach and return from. Gas giants can be skimmed for fuel. Data you carry is lost if you are towed home dry, so bank it at Lodestar Station and spend it on upgrades.
+
+`node tools/playtest.ts` flies an autopilot through whole expeditions on the real rules (no browser) to check the loop can be finished.
 
 Controls: **W/S** thrust and retro brake · **A/D** turn · **SPACE** hold to scan · **F** scoop fuel or dock · **M** star chart (click to plot a course) · **P** pause · **N** mute.
 
