@@ -148,7 +148,16 @@ async function main() {
       await key(cdp, 'KeyM', 'm', 'keyDown');
       await key(cdp, 'KeyM', 'm', 'keyUp');
       await sleep(500);
+      // Plot a course with a click on the chart, then fly with it marked.
+      for (const type of ['mousePressed', 'mouseReleased']) await cdp.send('Input.dispatchMouseEvent', { type, x: 560, y: 200, button: 'left', clickCount: 1 });
+      await sleep(300);
       await capture(cdp, join(tmp, 'play-2-chart.jpg'));
+      await key(cdp, 'KeyM', 'm', 'keyDown');
+      await key(cdp, 'KeyM', 'm', 'keyUp');
+      await key(cdp, 'Space', ' ', 'keyDown');
+      await sleep(1200);
+      await key(cdp, 'Space', ' ', 'keyUp');
+      await capture(cdp, join(tmp, 'play-3-course.jpg'));
     } else {
       mkdirSync(outDir, { recursive: true });
       const shots = JSON.parse(readFileSync(shotsFile, 'utf8')) as { name: string; query: string }[];

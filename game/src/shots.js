@@ -91,7 +91,10 @@ function stageCover(state) {
   fly(state, { ...IDLE_CONTROLS, scan: true }, 0.4);
   fly(state, IDLE_CONTROLS, 1.0);
   fly(state, { ...IDLE_CONTROLS, thrust: true }, 0.5);
-  return { state, screen: 'flight', time: 12.5, camera: frameBoth(ship, target, 0.82) };
+  const camera = frameBoth(ship, target, 0.82);
+  // Leave the top of the frame to the banner and the toast: the scene sits a little low.
+  camera.y -= 55 / camera.zoom;
+  return { state, screen: 'flight', time: 12.5, camera };
 }
 
 /** A camera that keeps both the ship and a world inside the screen's clear middle, between the HUD panels. */

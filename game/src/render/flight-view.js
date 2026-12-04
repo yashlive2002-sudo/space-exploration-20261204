@@ -103,6 +103,29 @@ function drawOrbits(ctx, state, camera) {
   }
 }
 
+/**
+ * The words along a bearing line, set a little way out from its source and turned to read along
+ * it: which relic the line points at. Only drawn once the line is long enough to carry them.
+ */
+function drawBearingLabel(ctx, from, angle, relic, drawnLength, sourceRadius) {
+  const text = `BEARING ▸ ${relic.def.label.toUpperCase()}`;
+  ctx.font = `800 12px ${FONTS.ui}`;
+  const w = ctx.measureText(text).width + 16;
+  const at = sourceRadius + 16 + w / 2;
+  if (drawnLength < at + w) return;
+  const x = from.x + Math.cos(angle) * at;
+  const y = from.y + Math.sin(angle) * at;
+  if (!onScreen({ x, y }, 0)) return;
+  const upright = Math.cos(angle) < 0 ? angle + Math.PI : angle;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(upright);
+  ctx.fillStyle = 'rgba(5,7,18,0.8)';
+  ctx.fillRect(-w / 2, -21, w, 17);
+  label(ctx, text, 0, -8, { size: 12, weight: 800, color: relic.def.color, align: 'center' });
+  ctx.restore();
+}
+
 /** Bearing lines: dashed rays drawing themselves out from their source toward a hidden relic. */
 function drawBearings(ctx, state, camera, time) {
   for (const relic of state.galaxy.relics) {
@@ -114,18 +137,20 @@ function drawBearings(ctx, state, camera, time) {
       const b = toScreen(camera, bearing.x + (end.x - bearing.x) * reveal, bearing.y + (end.y - bearing.y) * reveal);
       ctx.save();
       ctx.strokeStyle = relic.def.color;
-      ctx.globalAlpha = 0.18;
-      ctx.lineWidth = 9;
+      ctx.globalAlpha = 0.2;
+      ctx.lineWidth = 14;
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
       ctx.stroke();
-      ctx.globalAlpha = 0.9;
-      ctx.lineWidth = 2;
-      ctx.setLineDash([16, 10]);
+      ctx.globalAlpha = 0.95;
+      ctx.lineWidth = 3;
+      ctx.setLineDash([18, 10]);
       ctx.lineDashOffset = -time * 40;
       ctx.stroke();
       ctx.restore();
+      const source = state.galaxy.worlds.find((w) => w.name === bearing.source);
+      drawBearingLabel(ctx, a, bearing.angle, relic, Math.hypot(b.x - a.x, b.y - a.y), (source ? source.radius : 30) * camera.zoom);
     }
     if (relic.fixed) {
       const p = toScreen(camera, relic.x, relic.y);

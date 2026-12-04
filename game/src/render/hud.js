@@ -69,12 +69,32 @@ function drawBanner(ctx, state, objective) {
   label(ctx, `NEXT ▶ ${fitText(ctx, objective.text, w - 90)}`, W / 2, 88, { size: 13, weight: 700, color: tone, align: 'center' });
 }
 
-/** An arrow at the screen edge toward the objective, or brackets on it when it is in view. */
+/** An arrow at the screen edge toward the objective, when it is out of view. */
 function drawObjectiveMarker(ctx, state, camera, objective, time) {
   if (!objective.target) return;
-  const p = toScreen(camera, objective.target.x, objective.target.y);
-  const dist = Math.hypot(objective.target.x - state.ship.x, objective.target.y - state.ship.y);
   const color = objective.tone === 'warn' ? COLORS.warn : objective.tone === 'relic' ? '#ffd36b' : COLORS.cyan;
+  drawEdgeArrow(ctx, state, camera, objective.target, objective.target.label, color, time);
+}
+
+/** The course plotted on the chart: a ring on it in view, an edge arrow otherwise. */
+function drawCourseMarker(ctx, state, camera, time) {
+  const course = state.waypoint;
+  if (!course) return;
+  const p = toScreen(camera, course.x, course.y);
+  ctx.strokeStyle = COLORS.cyan;
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 6]);
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, 26 + Math.sin(time * 4) * 3, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  drawEdgeArrow(ctx, state, camera, course, 'COURSE', '#bdf3ff', time);
+}
+
+/** An arrow on an inner frame of the screen pointing at an off-screen `target`, with its label and range. */
+function drawEdgeArrow(ctx, state, camera, target, name, color, time) {
+  const p = toScreen(camera, target.x, target.y);
+  const dist = Math.hypot(target.x - state.ship.x, target.y - state.ship.y);
   const margin = 70;
   const inside = p.x > margin && p.x < W - margin && p.y > 100 && p.y < H - 60;
   if (inside) return;
@@ -99,7 +119,7 @@ function drawObjectiveMarker(ctx, state, camera, objective, time) {
   ctx.closePath();
   ctx.fill();
   ctx.restore();
-  label(ctx, `${objective.target.label} · ${shortDistance(dist)}`, ex - Math.cos(a) * 26, ey - Math.sin(a) * 26 + 4, { size: 11, weight: 700, color, align: 'center' });
+  label(ctx, `${name} · ${shortDistance(dist)}`, ex - Math.cos(a) * 26, ey - Math.sin(a) * 26 + 4, { size: 11, weight: 700, color, align: 'center' });
 }
 
 function drawMinimap(ctx, state, time) {
@@ -408,6 +428,7 @@ export function drawHud(ctx, state, camera, time) {
   }
   const objective = currentObjective(state);
   drawObjectiveMarker(ctx, state, camera, objective, time);
+  drawCourseMarker(ctx, state, camera, time);
   drawShipPanel(ctx, state);
   drawBanner(ctx, state, objective);
   drawHazards(ctx, state, time);

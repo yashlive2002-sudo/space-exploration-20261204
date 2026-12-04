@@ -108,7 +108,8 @@ function surfaceColor(style, ramp, x, y, z, s, craters) {
  * steps of 32) so a world shown large, as on the title, stays sharp.
  */
 export function worldSprite(world, drawRadius = world.radius) {
-  const r = Math.max(Math.ceil(world.radius), Math.ceil(drawRadius / 32) * 32);
+  // Flight never draws a world larger than life, so it reuses one sprite at every zoom.
+  const r = drawRadius > world.radius * 1.1 ? Math.ceil(drawRadius / 32) * 32 : Math.ceil(world.radius);
   const key = `${world.id}:${world.type.id}:${r}`;
   const hit = cache.get(key);
   if (hit) return hit;
