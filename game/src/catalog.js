@@ -44,6 +44,22 @@ export const ANOMALY_TYPES = [
 ];
 
 /**
+ * Eight surface finds a world's scan can turn up beside its survey data (about one world in three
+ * holds one, fixed by the world's seed). Some pay, some repair or refuel, one charts a system and
+ * one is a buried beacon that casts a relic bearing, so a find can change the next move.
+ */
+export const SURFACE_FINDS = [
+  { id: 'ruins', label: 'Ancient ruins', color: '#ffd9a0', effect: { data: 120 }, text: '+120 data' },
+  { id: 'fuelice', label: 'Fuel ice', color: '#bff0ff', effect: { fuel: 30 }, text: 'tanks +30 fuel' },
+  { id: 'wreck', label: 'Wreck field', color: '#ffb46b', effect: { hull: 25 }, text: 'salvaged +25 hull' },
+  { id: 'starmap', label: 'Star map', color: '#9fffd8', effect: { reveal: 1 }, text: 'charts a far system' },
+  { id: 'lifesigns', label: 'Life signs', color: '#9bffb0', effect: { data: 220 }, text: '+220 data' },
+  { id: 'geode', label: 'Crystal geode', color: '#c9b0ff', effect: { data: 90 }, text: '+90 data' },
+  { id: 'beacon', label: 'Buried beacon', color: '#ffd36b', effect: { bearing: 1 }, text: 'casts a relic bearing' },
+  { id: 'squall', label: 'Ion squall', color: '#ff8f7a', effect: { hull: -12, data: 60 }, text: '-12 hull, +60 data' },
+];
+
+/**
  * Five hidden relics. The first four are fixed by two bearings from signal worlds; each one
  * recovered casts a bearing to the fifth, the Lodestar Heart, and grants its `perk`.
  */

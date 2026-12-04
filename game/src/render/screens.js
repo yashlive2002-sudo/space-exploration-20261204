@@ -7,7 +7,7 @@ import { currentDay } from '../expedition.js';
 import { drawRelicPips } from './hud.js';
 import { drawStation as drawStationArt, drawSurveyor } from './craft-art.js';
 import { drawWorld } from './planet-art.js';
-import { COLORS, FONTS, drawPanel, grouped, label } from './theme.js';
+import { COLORS, FONTS, drawPanel, fitText, grouped, label } from './theme.js';
 
 const W = VIEW.width;
 const H = VIEW.height;
@@ -65,8 +65,8 @@ export function drawTitle(ctx, state, time, best) {
 
 /** Screen rectangles of the station's buttons: six upgrades and launch. */
 export function stationButtons() {
-  const buttons = UPGRADES.map((u, i) => ({ id: u.id, x: 330 + (i % 3) * 300, y: 196 + Math.floor(i / 3) * 196, w: 284, h: 180 }));
-  buttons.push({ id: 'launch', x: 790, y: 600, w: 400, h: 54 });
+  const buttons = UPGRADES.map((u, i) => ({ id: u.id, x: 330 + (i % 3) * 300, y: 190 + Math.floor(i / 3) * 162, w: 284, h: 150 }));
+  buttons.push({ id: 'launch', x: 790, y: 530, w: 424, h: 58 });
   return buttons;
 }
 
@@ -168,19 +168,42 @@ export function drawStation(ctx, state, time, lastBanked) {
     }
     const now = level === 0 ? 'base' : `${upgrade.values[level - 1]}`;
     const next = cost === null ? 'MAX' : `${upgrade.values[level]}`;
-    label(ctx, `${upgrade.unit}: ${now} → ${next}`, b.x + 16, b.y + 92, { size: 14, color: COLORS.ink });
-    label(ctx, cost === null ? 'Fully upgraded' : `Cost ${grouped(cost)} data`, b.x + 16, b.y + 122, { size: 14, weight: 700, color: affordable ? COLORS.brass : COLORS.dim, font: FONTS.mono });
-    label(ctx, cost === null ? '' : affordable ? 'CLICK OR PRESS TO BUY' : `need ${grouped(cost - state.banked)} more`, b.x + 16, b.y + 156, { size: 11, weight: 700, color: affordable ? COLORS.life : COLORS.faint });
+    label(ctx, `${upgrade.unit}: ${now} → ${next}`, b.x + 16, b.y + 84, { size: 14, color: COLORS.ink });
+    label(ctx, cost === null ? 'Fully upgraded' : `Cost ${grouped(cost)} data`, b.x + 16, b.y + 110, { size: 14, weight: 700, color: affordable ? COLORS.brass : COLORS.dim, font: FONTS.mono });
+    label(ctx, cost === null ? '' : affordable ? 'CLICK OR PRESS TO BUY' : `need ${grouped(cost - state.banked)} more`, b.x + 16, b.y + 134, { size: 11, weight: 700, color: affordable ? COLORS.life : COLORS.faint });
   });
+  drawSortieReport(ctx, state);
   const launch = buttons[6];
   const glow = 0.7 + 0.3 * Math.sin(time * 3);
   ctx.fillStyle = `rgba(127,230,255,${0.15 * glow})`;
   ctx.fillRect(launch.x, launch.y, launch.w, launch.h);
   ctx.strokeStyle = COLORS.cyan;
   ctx.strokeRect(launch.x, launch.y, launch.w, launch.h);
-  label(ctx, 'LAUNCH NEXT SORTIE  [L / ENTER]', launch.x + launch.w / 2, launch.y + 34, { size: 17, weight: 800, color: COLORS.cyan, align: 'center' });
-  label(ctx, 'Bearings stay on the chart between sorties:', 330, 620, { size: 12, color: COLORS.dim });
-  label(ctx, 'plan the route on [M] before you launch.', 330, 638, { size: 12, color: COLORS.dim });
+  label(ctx, 'LAUNCH NEXT SORTIE  [L / ENTER]', launch.x + launch.w / 2, launch.y + 36, { size: 17, weight: 800, color: COLORS.cyan, align: 'center' });
+  label(ctx, 'Bearings stay on the chart between sorties:', launch.x, launch.y + 86, { size: 12, color: COLORS.dim });
+  label(ctx, 'plan the route on [M] before you launch.', launch.x, launch.y + 104, { size: 12, color: COLORS.dim });
+}
+
+/** What the sortie just flown found: the log back to the last launch, newest first. */
+function drawSortieReport(ctx, state) {
+  const x = 330;
+  const y = 520;
+  const w = 430;
+  drawPanel(ctx, x, y, w, 162, 'SORTIE REPORT');
+  const entries = [];
+  for (const entry of state.log.slice(1)) {
+    if (entry.kind === 'dock') break;
+    entries.push(entry);
+    if (entries.length === 6) break;
+  }
+  if (entries.length === 0) label(ctx, 'Nothing charted this sortie.', x + 14, y + 52, { size: 12, color: COLORS.dim });
+  entries.forEach((entry, i) => {
+    const ry = y + 50 + i * 19;
+    label(ctx, `D${entry.day}`, x + 14, ry, { size: 10, weight: 700, color: COLORS.dim, font: FONTS.mono });
+    ctx.font = `600 12px ${FONTS.ui}`;
+    label(ctx, fitText(ctx, entry.text, w - 110), x + 50, ry, { size: 12, weight: 600, color: entry.color });
+    if (entry.value > 0) label(ctx, `+${entry.value}`, x + w - 14, ry, { size: 11, weight: 700, color: COLORS.brass, align: 'right', font: FONTS.mono });
+  });
 }
 
 /** The pause card. */

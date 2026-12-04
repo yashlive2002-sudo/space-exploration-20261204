@@ -5,7 +5,7 @@
 import { RELIC_SENSE_RANGE, SCAN_STEADY_SPEED } from './config.js';
 import { WORLD_TYPES } from './catalog.js';
 import { castBearing } from './bearings.js';
-import { resolveAnomaly } from './events.js';
+import { resolveAnomaly, resolveSurfaceFind, surfaceFindOf } from './events.js';
 import { addLog } from './log.js';
 import { addFloater, addRing, burst } from './particles.js';
 import { shipSpeed } from './ship.js';
@@ -103,9 +103,12 @@ export function resolveScan(state, target) {
     addLog(state, 'world', `${firstOfKind ? '★ ' : ''}${world.name}: ${world.type.label}`, data);
     addFloater(state.fx, world.x, world.y - world.radius - 30, `+${data} DATA`, '#9fe3ff');
     celebrate(state, world.x, world.y, world.type.air ?? '#cfd8e6', world.radius);
-    state.card = { kind: 'world', ref: world, data, firstOfKind, age: 0, life: 4.2 };
-    state.cues.push('discover');
     if (world.signal >= 0) castBearing(state, galaxy.relics[world.signal], world.x, world.y, world.name);
+    const find = surfaceFindOf(world);
+    const findData = resolveSurfaceFind(state, world);
+    pay(state, findData);
+    state.card = { kind: 'world', ref: world, data: data + findData, firstOfKind, find, age: 0, life: 4.2 };
+    state.cues.push('discover');
     return;
   }
   if (target.kind === 'anomaly') {

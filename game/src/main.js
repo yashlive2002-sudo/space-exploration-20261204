@@ -5,11 +5,10 @@
 // ?seed=N fixes the galaxy. ?shot=cover|chart|relic|station|title (with &seed=N) stages that scene
 // from the real rules instead of running the loop, paints it and sets window.__shotReady.
 import { BEST_KEY, STEP } from './config.js';
-import { IDLE_CONTROLS, createExpedition, stepExpedition } from './expedition.js';
+import { IDLE_CONTROLS, createExpedition, launchSortie, stepExpedition } from './expedition.js';
 import { createInput } from './input.js';
 import { createAudio } from './audio.js';
-import { UPGRADES, buyUpgrade, launchShip } from './station.js';
-import { addLog } from './log.js';
+import { UPGRADES, buyUpgrade } from './station.js';
 import { stageShot } from './shots.js';
 import { createView } from './render/view.js';
 import { createSky, drawSky } from './render/sky.js';
@@ -105,8 +104,7 @@ function runGame() {
   }
 
   function launch() {
-    launchShip(state);
-    addLog(state, 'dock', `Sortie ${state.sorties} launched`);
+    launchSortie(state);
     ui.screen = 'flight';
     followShip(camera, state.ship, 0, true);
     announce(`Sortie ${state.sorties} launched.`);

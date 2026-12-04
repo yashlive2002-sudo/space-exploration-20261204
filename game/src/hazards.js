@@ -82,6 +82,7 @@ export function collideBelts(state) {
       ship.x = p.x + nx * reach;
       ship.y = p.y + ny * reach;
       rock.cooldown = time + 0.6;
+      state.shake = Math.min(1, (state.shake ?? 0) + 0.35 + impact / 900);
       burst(state.fx, state.random, p.x + nx * rock.size, p.y + ny * rock.size, 18, '#ffb07a', 160, 0.9, 3);
       state.cues.push('hit');
     }

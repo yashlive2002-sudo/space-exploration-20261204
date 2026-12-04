@@ -10,7 +10,7 @@ import { addFloater, createFx, emitParticle, stepFx } from './particles.js';
 import { createRandom } from './random.js';
 import { senseRelics, stepScanner } from './scanner.js';
 import { createShip, shipSpeed, stepShip } from './ship.js';
-import { canDock, computeStats, dockShip, freshLevels } from './station.js';
+import { canDock, computeStats, dockShip, freshLevels, launchShip } from './station.js';
 
 /** Controls with nothing pressed. */
 export const IDLE_CONTROLS = { turn: 0, thrust: false, retro: false, scan: false, scoop: false, dock: false, tow: false };
@@ -135,6 +135,21 @@ function stepClock(state, dt) {
   if (state.stats.fuelTrickle > 0 && !ship.thrusting && !ship.retro) ship.fuel = Math.min(state.stats.maxFuel, ship.fuel + state.stats.fuelTrickle * dt);
 }
 
+/** Docks at Lodestar Station and logs it; returns the data banked. */
+export function dockAtStation(state) {
+  const banked = dockShip(state);
+  addLog(state, 'dock', `Docked at Lodestar Station: banked ${banked} data`);
+  addFloater(state.fx, state.ship.x, state.ship.y - 60, `BANKED ${banked}`, '#a6ffcf');
+  state.cues.push('dock');
+  return banked;
+}
+
+/** Launches the next sortie from the station and logs it. */
+export function launchSortie(state) {
+  launchShip(state);
+  addLog(state, 'dock', `Sortie ${state.sorties} launched`);
+}
+
 /** A tow home when the tanks are dry: the carried data is lost and ten days are spent. */
 export function callTow(state) {
   if (state.ship.fuel > 0.5 || state.docked) return false;
@@ -159,6 +174,7 @@ export function stepExpedition(state, controls, dt) {
   stepFx(state.fx, dt);
   ageLog(state, dt);
   ageBearings(state.galaxy, dt);
+  state.shake = Math.max(0, (state.shake ?? 0) - dt * 2.2);
   for (const toast of state.toasts) toast.age += dt;
   state.toasts = state.toasts.filter((t) => t.age < t.life);
   if (state.card) {
@@ -180,10 +196,7 @@ export function stepExpedition(state, controls, dt) {
   stepScoop(state, controls.scoop, dt);
 
   if (controls.dock && canDock(state)) {
-    const banked = dockShip(state);
-    addLog(state, 'dock', `Docked at Lodestar Station: banked ${banked} data`);
-    addFloater(state.fx, ship.x, ship.y - 60, `BANKED ${banked}`, '#a6ffcf');
-    state.cues.push('dock');
+    dockAtStation(state);
     return;
   }
   if (controls.tow) callTow(state);

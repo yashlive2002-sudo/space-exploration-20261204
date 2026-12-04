@@ -157,6 +157,19 @@ function drawSystems(ctx, state, camera, time) {
     const p = toScreen(camera, system.x, system.y);
     const r = system.star.radius * camera.zoom;
     if (onScreen(p, r * 7)) drawStar(ctx, system.star, p.x, p.y, r, time + system.seed);
+    if (system.star.radiation > 0 && onScreen(p, r * 3.4)) {
+      // The radiation zone a hot star throws, marked so a pilot can skirt it.
+      ctx.save();
+      ctx.strokeStyle = 'rgba(159,216,255,0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([3, 9]);
+      ctx.lineDashOffset = time * 12;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r * 3.4, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      label(ctx, `☢ ${system.star.label.toUpperCase()} · RADIATION`, p.x, p.y - r * 3.4 - 8, { size: 11, weight: 800, color: 'rgba(159,216,255,0.85)', align: 'center' });
+    }
     if (system.belt && onScreen(p, (system.belt.radius + system.belt.width) * camera.zoom)) {
       for (const rock of system.belt.rocks) {
         const w = rockPosition(system, rock, state.time);
@@ -340,6 +353,9 @@ function drawFx(ctx, state, camera) {
 /** Draws the whole flight view for this frame. */
 export function drawFlightView(ctx, state, camera, sky, time) {
   const { ship } = state;
+  // An impact jolts the whole view for a moment.
+  const shake = state.shake ?? 0;
+  if (shake > 0) camera = { ...camera, x: camera.x + (Math.sin(time * 97) * 14 * shake) / camera.zoom, y: camera.y + (Math.cos(time * 83) * 14 * shake) / camera.zoom };
   drawSky(ctx, sky, camera, state.docked ? null : ship, time, VIEW.width, VIEW.height);
   drawStorms(ctx, state, camera, time);
   drawOrbits(ctx, state, camera);

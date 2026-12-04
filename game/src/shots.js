@@ -3,10 +3,10 @@
 // upgrades bought at the station, the ship flown for real steps) so a frame shows what a run at
 // that point truly looks like, and the same seed always gives the same frame.
 import { SECONDS_PER_DAY, STEP } from './config.js';
-import { createExpedition, stepExpedition, IDLE_CONTROLS } from './expedition.js';
+import { IDLE_CONTROLS, createExpedition, dockAtStation, launchSortie, stepExpedition } from './expedition.js';
 import { updateOrbits } from './galaxy.js';
 import { resolveScan } from './scanner.js';
-import { buyUpgrade, dockShip, launchShip } from './station.js';
+import { buyUpgrade } from './station.js';
 
 /** Moves the expedition clock on by `days`, with the worlds on their orbits. */
 function passDays(state, days) {
@@ -38,9 +38,9 @@ function plainWorlds(state, ringMax) {
 
 /** Docks, banks and buys `buys` upgrade ids, then launches again. */
 function visitStation(state, buys) {
-  dockShip(state);
+  dockAtStation(state);
   for (const id of buys) buyUpgrade(state, id);
-  launchShip(state);
+  launchSortie(state);
 }
 
 /** Plays the opening sorties: fix and recover the first relic, start on the second. */
@@ -70,7 +70,7 @@ function fly(state, controls, seconds) {
  */
 function stageCover(state) {
   playOpening(state);
-  const target = state.galaxy.worlds.find((w) => w.signalHint && !w.scanned) ?? sourcesOf(state, 1)[1];
+  const target = sourcesOf(state, 1).find((w) => !w.scanned);
   passDays(state, 2);
   const relic = state.galaxy.relics[target.signal];
   const system = state.galaxy.systems[target.systemId];
@@ -162,9 +162,14 @@ function stageRelic(state) {
 /** The station: docked after a rich sortie, with data to spend. */
 function stageStation(state) {
   playOpening(state);
-  for (const w of plainWorlds(state, 2).filter((w) => !w.scanned).slice(0, 4)) scanWorld(state, w, 1.4);
+  for (const w of plainWorlds(state, 2).filter((w) => !w.scanned).slice(0, 3)) scanWorld(state, w, 1.4);
+  const anomaly = state.galaxy.anomalies.filter((a) => !a.scanned).sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y))[0];
+  passDays(state, 1.5);
+  resolveScan(state, { kind: 'anomaly', ref: anomaly });
+  scanWorld(state, sourcesOf(state, 1)[1], 2);
+  passDays(state, 3);
   const carried = state.carried;
-  dockShip(state);
+  dockAtStation(state);
   buyUpgrade(state, 'scoop');
   return { state, screen: 'station', time: 5, lastBanked: carried };
 }

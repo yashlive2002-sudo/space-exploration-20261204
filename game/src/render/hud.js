@@ -196,6 +196,32 @@ function drawMinimap(ctx, state, time) {
   label(ctx, '[M] CHART', W - 26, 30, { size: 10, weight: 700, color: COLORS.dim, align: 'right' });
 }
 
+/** The little mark before a log line: a disc for a world, a diamond for a relic, a ray for a bearing. */
+function drawLogMark(ctx, kind, x, y, color) {
+  ctx.fillStyle = color;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.5;
+  if (kind === 'relic') drawPip(ctx, x, y, 4, color, true);
+  else if (kind === 'signal') {
+    ctx.beginPath();
+    ctx.moveTo(x - 4, y + 3);
+    ctx.lineTo(x + 4, y - 3);
+    ctx.stroke();
+  } else if (kind === 'warn') {
+    ctx.beginPath();
+    ctx.moveTo(x, y - 4);
+    ctx.lineTo(x + 4, y + 3);
+    ctx.lineTo(x - 4, y + 3);
+    ctx.closePath();
+    ctx.fill();
+  } else if (kind === 'event') ctx.fillRect(x - 3, y - 3, 6, 6);
+  else {
+    ctx.beginPath();
+    ctx.arc(x, y, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
 function drawLog(ctx, state) {
   const x = W - 314;
   const y = 216;
@@ -210,7 +236,8 @@ function drawLog(ctx, state) {
       ctx.fillStyle = `rgba(255,255,255,${0.12 * fresh})`;
       ctx.fillRect(x + 6, ry - 13, w - 12, 19);
     }
-    label(ctx, `D${entry.day}`, x + 12, ry, { size: 10, weight: 700, color: COLORS.dim, font: FONTS.mono });
+    label(ctx, `D${entry.day}`, x + 10, ry, { size: 10, weight: 700, color: COLORS.dim, font: FONTS.mono });
+    drawLogMark(ctx, entry.kind, x + 38, ry - 4, entry.color);
     ctx.font = `600 12.5px ${FONTS.ui}`;
     const valueText = entry.value > 0 ? `+${entry.value}` : '';
     const room = w - 58 - (valueText ? 40 : 0);
@@ -270,7 +297,7 @@ function drawPrompts(ctx, state) {
   const scoop = scoopTarget(state);
   if (scoop && state.ship.fuel < state.stats.maxFuel - 1) lines.push({ text: `[F] SCOOP FUEL from ${scoop.ref.name} (${Math.round(scoop.ref.skimLeft)} left)`, color: COLORS.fuel });
   if (canDock(state)) lines.push({ text: '[F] DOCK at Lodestar Station: bank data, refuel, upgrade', color: COLORS.life });
-  else if (Math.hypot(state.ship.x, state.ship.y) < 600) lines.push({ text: 'Slow down near the station to dock', color: COLORS.dim });
+  else if (Math.hypot(state.ship.x, state.ship.y) < 700 && state.ship.vx * -state.ship.x + state.ship.vy * -state.ship.y > 0) lines.push({ text: 'Slow down near the station, then [F] to dock', color: COLORS.dim });
   if (state.ship.fuel <= 0.5) lines.push({ text: '[R] TOW HOME: tanks dry (lose carried data)', color: COLORS.warn });
   lines.forEach((line, i) => {
     label(ctx, line.text, x, y - 34 - i * 20, { size: 13, weight: 700, color: line.color, align: 'center' });
@@ -334,6 +361,7 @@ export function drawDiscoveryCard(ctx, state, time, x = 14, y = 172) {
     label(ctx, world.type.trait, x + 124, y + 90, { size: 12, color: COLORS.dim });
     if (world.type.skim > 0) label(ctx, `Scoop ${world.type.skim} fuel [F]`, x + 124, y + 108, { size: 12, weight: 600, color: COLORS.fuel });
     if (card.firstOfKind) label(ctx, `NEW TYPE · field guide ${state.guide.length}/10 · ×1.5`, x + 124, y + 126, { size: 11, weight: 700, color: COLORS.life });
+    if (card.find) label(ctx, `◆ ${card.find.label}: ${card.find.text}`, x + 16, y + 146, { size: 12, weight: 800, color: card.find.color });
     if (world.signal >= 0) {
       const relic = state.galaxy.relics[world.signal];
       label(ctx, `≋ Bearing cast → ${relic.def.label}`, x + 16, y + 166, { size: 13, weight: 800, color: relic.def.color });
@@ -366,6 +394,18 @@ function drawFooter(ctx) {
 
 /** Draws the whole flight HUD over the flight view. */
 export function drawHud(ctx, state, camera, time) {
+  // A discovery lands with a flash; a hit bleeds red at the edges.
+  if (state.card && state.card.age < 0.35) {
+    ctx.fillStyle = `rgba(255,248,225,${(0.35 - state.card.age) * 0.9})`;
+    ctx.fillRect(0, 0, W, H);
+  }
+  if ((state.shake ?? 0) > 0.05) {
+    const edge = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.65);
+    edge.addColorStop(0, 'rgba(255,60,60,0)');
+    edge.addColorStop(1, `rgba(255,60,60,${0.35 * state.shake})`);
+    ctx.fillStyle = edge;
+    ctx.fillRect(0, 0, W, H);
+  }
   const objective = currentObjective(state);
   drawObjectiveMarker(ctx, state, camera, objective, time);
   drawShipPanel(ctx, state);

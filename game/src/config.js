@@ -55,4 +55,4 @@ export const GRAVITY = { surfaceAccel: 260, reach: 2400 };
 export const BEST_KEY = 'lodestar-drift-best';
 
 /** How much the game holds, shown on the title and the HUD footer. Kept true by galaxy.js. */
-export const VOLUME_LINE = '14 systems · 10 world types · 5 hidden relics · 8 anomaly events · 4 hazards · 18 upgrades';
+export const VOLUME_LINE = '14 systems · 10 world types · 8 surface finds · 8 anomaly events · 5 hidden relics · 4 hazards · 18 upgrades';
