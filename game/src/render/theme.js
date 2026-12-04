@@ -56,7 +56,7 @@ export function drawPanel(ctx, x, y, w, h, title = null) {
   ctx.stroke();
   if (title) {
     ctx.fillStyle = COLORS.brass;
-    ctx.font = `700 11px ${FONTS.ui}`;
+    ctx.font = `800 12px ${FONTS.ui}`;
     ctx.textBaseline = 'top';
     ctx.textAlign = 'left';
     ctx.fillText(title, x + 12, y + 8);
@@ -77,8 +77,8 @@ export function label(ctx, text, x, y, { size = 12, weight = 400, color = COLORS
 
 /** A labelled gauge bar: name on the left, value on the right, segmented fill below. */
 export function drawGauge(ctx, x, y, w, name, value, max, color, valueText) {
-  label(ctx, name, x, y, { size: 11, weight: 700, color: COLORS.dim });
-  label(ctx, valueText, x + w, y, { size: 13, weight: 700, color, align: 'right', font: FONTS.mono });
+  label(ctx, name, x, y, { size: 12, weight: 800, color: COLORS.dim });
+  label(ctx, valueText, x + w, y, { size: 15, weight: 700, color, align: 'right', font: FONTS.mono });
   const barY = y + 5;
   const h = 8;
   ctx.fillStyle = 'rgba(255,255,255,0.07)';

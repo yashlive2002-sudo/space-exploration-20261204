@@ -74,7 +74,7 @@ export function collideBelts(state) {
       const ny = dy / Math.max(dist, 0.01);
       const into = -(ship.vx * nx + ship.vy * ny);
       const impact = Math.max(40, into);
-      damage += (4 + impact * 0.045) * state.stats.hazardScale;
+      damage += (3 + impact * 0.03) * state.stats.hazardScale;
       if (into > 0) {
         ship.vx += nx * into * 1.6;
         ship.vy += ny * into * 1.6;

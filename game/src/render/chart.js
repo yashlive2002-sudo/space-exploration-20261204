@@ -198,16 +198,34 @@ function drawRelicLines(ctx, state, time) {
 function drawShipMarks(ctx, state, waypoint) {
   const { ship, stats } = state;
   const p = chartPoint(ship.x, ship.y);
-  // Life-support range: how far out the ship can coast and still come home alive.
+  // Reach on life support: every point inside this ellipse (its foci the ship and the station)
+  // can be visited on the way home before the days run out.
   const cruise = stats.maxSpeed * 0.8;
-  const range = (ship.days * SECONDS_PER_DAY * cruise) / 2;
-  ctx.strokeStyle = 'rgba(125,255,196,0.45)';
-  ctx.setLineDash([5, 5]);
-  ctx.beginPath();
-  ctx.arc(p.x, p.y, range * SCALE, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  label(ctx, 'out-and-back range', p.x, p.y - range * SCALE - 5, { size: 10, weight: 700, color: 'rgba(125,255,196,0.8)', align: 'center' });
+  const budget = ship.days * SECONDS_PER_DAY * cruise;
+  const home = chartPoint(state.galaxy.station.x, state.galaxy.station.y);
+  const focal = Math.hypot(ship.x - state.galaxy.station.x, ship.y - state.galaxy.station.y);
+  if (budget > focal) {
+    const a = (budget / 2) * SCALE;
+    const c = (focal / 2) * SCALE;
+    const b = Math.sqrt(Math.max(0, a * a - c * c));
+    const tilt = Math.atan2(home.y - p.y, home.x - p.x);
+    ctx.fillStyle = 'rgba(125,255,196,0.05)';
+    ctx.strokeStyle = 'rgba(125,255,196,0.6)';
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.ellipse((p.x + home.x) / 2, (p.y + home.y) / 2, a, b, tilt, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // The label sits at the end of the minor axis on the left, clear of the course line.
+    const side = Math.cos(tilt + Math.PI / 2) < 0 ? 1 : -1;
+    const lx = (p.x + home.x) / 2 + Math.cos(tilt + Math.PI / 2) * b * side;
+    const ly = (p.y + home.y) / 2 + Math.sin(tilt + Math.PI / 2) * b * side;
+    label(ctx, 'REACH & RETURN', lx, ly - 4, { size: 10, weight: 800, color: 'rgba(125,255,196,0.95)', align: 'center' });
+    label(ctx, 'ON LIFE SUPPORT', lx, ly + 8, { size: 10, weight: 800, color: 'rgba(125,255,196,0.95)', align: 'center' });
+  } else {
+    label(ctx, 'LIFE SUPPORT TOO LOW TO RETURN', p.x, p.y - 18, { size: 11, weight: 800, color: COLORS.warn, align: 'center' });
+  }
   if (waypoint) {
     const w = chartPoint(waypoint.x, waypoint.y);
     const trip = estimateTrip(ship, stats, waypoint.x, waypoint.y, SECONDS_PER_DAY);
@@ -221,7 +239,7 @@ function drawShipMarks(ctx, state, waypoint) {
     ctx.arc(w.x, w.y, 6, 0, Math.PI * 2);
     ctx.stroke();
     const ok = trip.fuel <= ship.fuel && trip.days <= ship.days;
-    label(ctx, `${shortDistance(trip.dist)} u · ${Math.ceil(trip.fuel)} fuel · ${Math.ceil(trip.days)} d`, w.x, w.y - 12, { size: 11, weight: 800, color: ok ? COLORS.cyan : COLORS.warn, align: 'center', font: FONTS.mono });
+    label(ctx, `COURSE ${shortDistance(trip.dist)} u · ${Math.ceil(trip.fuel)} fuel · ${Math.ceil(trip.days)} d`, w.x, w.y + 34, { size: 11, weight: 800, color: ok ? COLORS.cyan : COLORS.warn, align: 'center', font: FONTS.mono });
   }
   ctx.save();
   ctx.translate(p.x, p.y);
@@ -304,7 +322,7 @@ function drawSidePanel(ctx, state) {
   const legend = [
     ['#ffd36b', 'signal world: its scan casts a bearing'],
     [COLORS.cyan, 'click the chart to plot a course'],
-    ['rgba(125,255,196,0.9)', 'out-and-back range on life support'],
+    ['rgba(125,255,196,0.9)', 'reach & return on life support'],
     ['#c9a2ff', 'ion storm: drag, slow scans'],
   ];
   legend.forEach(([color, text], i) => {

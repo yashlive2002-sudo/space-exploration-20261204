@@ -37,7 +37,7 @@ export const SHIP = {
 };
 
 /** One expedition day passes every this many seconds of flight. */
-export const SECONDS_PER_DAY = 2.4;
+export const SECONDS_PER_DAY = 1.6;
 
 /** Above this speed a scan crawls: the scanner needs the ship held steady. */
 export const SCAN_STEADY_SPEED = 230;

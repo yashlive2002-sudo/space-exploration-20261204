@@ -44,7 +44,8 @@ function surfaceColor(style, ramp, x, y, z, s, craters) {
   switch (style) {
     case 'gas': {
       const warp = fbm3(x * 2, y * 2, z * 2, s + 5, 3) * 0.9;
-      const band = noise3(0, y * 7 + warp * 2.4, 0.5, s + 9) * 0.65 + fbm3(x * 3, y * 14, z * 3, s + 13, 3) * 0.35;
+      const raw = noise3(0, y * 7 + warp * 2.4, 0.5, s + 9) * 0.65 + fbm3(x * 3, y * 14, z * 3, s + 13, 3) * 0.35;
+      const band = Math.max(0, Math.min(1, 0.5 + (raw - 0.5) * 1.9));
       const storm = smooth(0.78, 0.9, fbm3(x * 4 + 2, y * 6, z * 4, s + 21, 3));
       const c = rampColor(ramp, band);
       return [c[0] + storm * 60, c[1] + storm * 30, c[2] + storm * 10];

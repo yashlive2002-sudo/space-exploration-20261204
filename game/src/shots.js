@@ -135,7 +135,7 @@ function stageChart(state) {
   ship.angle = Math.atan2(relic.y - ship.y, relic.x - ship.x);
   ship.vx = Math.cos(ship.angle) * 380;
   ship.vy = Math.sin(ship.angle) * 380;
-  ship.days = state.stats.maxDays * 0.7;
+  ship.days = 17;
   state.waypoint = { x: relic.x, y: relic.y };
   return { state, screen: 'chart', time: 8 };
 }

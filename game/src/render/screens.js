@@ -5,7 +5,7 @@ import { VIEW, VOLUME_LINE } from '../config.js';
 import { UPGRADES, nextUpgradeCost } from '../station.js';
 import { currentDay } from '../expedition.js';
 import { drawRelicPips } from './hud.js';
-import { drawSurveyor } from './craft-art.js';
+import { drawStation as drawStationArt, drawSurveyor } from './craft-art.js';
 import { drawWorld } from './planet-art.js';
 import { COLORS, FONTS, drawPanel, grouped, label } from './theme.js';
 
@@ -146,7 +146,9 @@ export function drawStation(ctx, state, time, lastBanked) {
   label(ctx, `${state.guide.length} / 10 world types`, 46, 396, { size: 15, weight: 700, color: COLORS.ink });
   label(ctx, 'DATA CHARTED', 46, 436, { size: 12, weight: 800, color: COLORS.dim });
   label(ctx, grouped(state.charted), 46, 460, { size: 18, weight: 700, color: COLORS.data, font: FONTS.mono });
-  drawSurveyor(ctx, 160, 560, -Math.PI / 2 + Math.sin(time) * 0.05, 3, { time });
+  // The station itself, the surveyor berthed in its ring.
+  drawStationArt(ctx, 150, 590, 86, time);
+  drawSurveyor(ctx, 150, 590 - 86, -Math.PI / 2 + Math.sin(time) * 0.04, 1.7, { time });
   label(ctx, 'UPGRADES · 6 SYSTEMS × 3 TIERS', 330, 176, { size: 13, weight: 800, color: COLORS.brass });
   const buttons = stationButtons();
   UPGRADES.forEach((upgrade, i) => {

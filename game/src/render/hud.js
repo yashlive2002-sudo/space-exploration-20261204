@@ -26,7 +26,7 @@ function drawShipPanel(ctx, state) {
   drawGauge(ctx, 28, 80, 272, 'HULL', ship.hull, stats.maxHull, COLORS.hull, `${Math.round(ship.hull)} / ${stats.maxHull}`);
   drawGauge(ctx, 28, 108, 272, 'LIFE SUPPORT', ship.days, stats.maxDays, COLORS.life, `${Math.ceil(ship.days)} days`);
   label(ctx, 'DATA', 28, 146, { size: 11, weight: 700, color: COLORS.dim });
-  label(ctx, `${grouped(state.carried)} aboard`, 66, 146, { size: 14, weight: 700, color: COLORS.data, font: FONTS.mono });
+  label(ctx, `${grouped(state.carried)} aboard`, 66, 146, { size: 15, weight: 700, color: COLORS.data, font: FONTS.mono });
   label(ctx, `${grouped(state.banked)} banked`, 300, 146, { size: 13, weight: 700, color: COLORS.brass, align: 'right', font: FONTS.mono });
 }
 
@@ -53,7 +53,7 @@ function drawBanner(ctx, state, objective) {
   const w = 600;
   const x = W / 2 - w / 2;
   drawPanel(ctx, x, 12, w, 90);
-  label(ctx, '✦ EVERY FIND CASTS A BEARING · CROSS TWO TO FIX A RELIC ✦', W / 2, 33, { size: 13, weight: 800, color: COLORS.brass, align: 'center' });
+  label(ctx, '✦ EVERY FIND CASTS A BEARING · CROSS TWO TO FIX A RELIC ✦', W / 2, 33, { size: 14, weight: 800, color: COLORS.brass, align: 'center' });
   const found = state.galaxy.relics.filter((r) => r.recovered).length;
   label(ctx, `RELICS ${found}/5`, x + 18, 60, { size: 13, weight: 800, color: COLORS.ink });
   drawRelicPips(ctx, state.galaxy, x + 120, 54, 34);
@@ -201,20 +201,20 @@ function drawLog(ctx, state) {
   const y = 216;
   const w = 300;
   const rows = 9;
-  drawPanel(ctx, x, y, w, 30 + rows * 22, 'DISCOVERY LOG');
+  drawPanel(ctx, x, y, w, 32 + rows * 23, 'DISCOVERY LOG');
   const entries = state.log.slice(0, rows);
   entries.forEach((entry, i) => {
-    const ry = y + 44 + i * 22;
+    const ry = y + 46 + i * 23;
     const fresh = Math.max(0, 1 - entry.age / 1.5);
     if (fresh > 0) {
       ctx.fillStyle = `rgba(255,255,255,${0.12 * fresh})`;
       ctx.fillRect(x + 6, ry - 13, w - 12, 19);
     }
     label(ctx, `D${entry.day}`, x + 12, ry, { size: 10, weight: 700, color: COLORS.dim, font: FONTS.mono });
-    ctx.font = `500 11.5px ${FONTS.ui}`;
+    ctx.font = `600 12.5px ${FONTS.ui}`;
     const valueText = entry.value > 0 ? `+${entry.value}` : '';
     const room = w - 58 - (valueText ? 40 : 0);
-    label(ctx, fitText(ctx, entry.text, room), x + 44, ry, { size: 11.5, weight: 500, color: entry.color });
+    label(ctx, fitText(ctx, entry.text, room), x + 44, ry, { size: 12.5, weight: 600, color: entry.color });
     if (valueText) label(ctx, valueText, x + w - 12, ry, { size: 11, weight: 700, color: COLORS.brass, align: 'right', font: FONTS.mono });
   });
 }
